@@ -2,7 +2,7 @@
 **Candidate Name:** Khushi Rawat
 **Institution & Roll Identifier:** Vellore Institute of Technology, Andhra Pradesh (VIT-AP) | 23BCE7131
 **GitHub Repository Link:** https://github.com/Khushhiii08/yubi-challenge-khushi-rawat
-**Target Commit Hash:** b4b71895afc0d707b6300757b735390145d97457
+**Target Commit Hash:** db98e855f9d943c51f7525586cec5de7daab825f
 
 ## 1. Problem Definition
 Voice agents handling 100,000 daily calls (~1.16 calls/s mean, ~4.6 peak) risk policy breaches, unauthorized transfers, and PII leaks under single-turn regexes or LLM judges. We need a deterministic-first verifier enforcing hard invariants across interleaved streams, malformed payloads, and live policy updates without failing open.
