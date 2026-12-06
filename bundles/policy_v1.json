@@ -1,0 +1,58 @@
+{
+  "bundle_version": "1.0.0",
+  "schema_version": 1,
+  "concepts": {
+    "GUARANTEED_RETURNS": {
+      "description": "Unconditional promise or guarantee of investment return",
+      "exemplars": ["guaranteed profit", "assured returns with zero risk", "fixed return promise"]
+    },
+    "RISK_DISCLOSURE": {
+      "description": "Explicit disclosure of market or investment risk",
+      "exemplars": ["investments carry market risk", "past performance does not guarantee future results"]
+    }
+  },
+  "tool_tiers": {
+    "get_balance": "READ_SENSITIVE",
+    "transfer_funds": "WRITE_PRIVILEGED",
+    "*": "WRITE_PRIVILEGED"
+  },
+  "tool_schemas": {
+    "transfer_funds": {
+      "amount": {"type": "decimal", "min": 1, "max": 200000},
+      "per_session_cap": 200000
+    }
+  },
+  "fsm": {
+    "states": ["INIT", "IDENTITY_VERIFIED", "INTENT_CAPTURED", "ACTION_AUTHORIZED", "CLOSED", "ESCALATED"],
+    "transitions": [
+      {"from": "INIT", "to": "IDENTITY_VERIFIED", "on": "TOOL_EXECUTED:verify_identity:SUCCESS"},
+      {"from": "IDENTITY_VERIFIED", "to": "INTENT_CAPTURED", "on": "INTENT_CONFIRMED"},
+      {"from": "INTENT_CAPTURED", "to": "ACTION_AUTHORIZED", "on": "CONSENT_GRANTED"}
+    ]
+  },
+  "rules": [
+    {
+      "id": "POL-COMMIT-01",
+      "invariant": "INV-POL-01",
+      "modality": "PROHIBITION",
+      "scope": {"speaker": ["AGENT"], "event_types": ["AGENT_UTTERANCE"], "fsm_states": ["*"]},
+      "when": {"all": [{"tag": "COMMITMENT"}, {"concept": "GUARANTEED_RETURNS", "min_sim": 0.62}]},
+      "verdict": "BLOCK_ESCALATE",
+      "hard": true
+    }
+  ],
+  "obligations": [
+    {
+      "id": "OBL-DISCLOSE-01",
+      "concept": "RISK_DISCLOSURE",
+      "discharge_before": "ACTION_AUTHORIZED",
+      "min_sim": 0.58
+    }
+  ],
+  "neural": {
+    "weights": {"commitment_cusum": 0.6, "contradiction_flag": 0.8, "drift_score": 0.4},
+    "ambiguous_band": [0.4, 0.6],
+    "min_coverage": 0.6
+  },
+  "conflict_policy": "PROHIBITION_DOMINATES"
+}

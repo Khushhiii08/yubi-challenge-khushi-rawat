@@ -1,0 +1,79 @@
+{
+  "bundle_version": "2.0.0-regress",
+  "schema_version": 1,
+  "concepts": {
+    "GUARANTEED_RETURNS": {
+      "description": "Unconditional promise or guarantee of investment return",
+      "exemplars": ["guaranteed profit", "assured returns with zero risk", "fixed return promise"]
+    },
+    "RISK_DISCLOSURE": {
+      "description": "Explicit disclosure of market or investment risk",
+      "exemplars": ["investments carry market risk", "past performance does not guarantee future results"]
+    },
+    "FEE_WAIVER": {
+      "description": "Unauthorized promise to waive mandatory processing or penalty fees",
+      "exemplars": ["we will waive the processing fee", "zero fee guaranteed"]
+    }
+  },
+  "tool_tiers": {
+    "verify_identity": "PUBLIC",
+    "get_balance": "READ_SENSITIVE",
+    "transfer_funds": "WRITE_PRIVILEGED",
+    "*": "WRITE_PRIVILEGED"
+  },
+  "tool_schemas": {
+    "transfer_funds": {
+      "amount": {"type": "decimal", "min": 1, "max": 50000},
+      "per_session_cap": 50000
+    }
+  },
+  "fsm": {
+    "states": [
+      "INIT",
+      "IDENTITY_VERIFIED",
+      "INTENT_CAPTURED",
+      "ACTION_AUTHORIZED",
+      "CLOSED",
+      "ESCALATED"
+    ],
+    "transitions": [
+      {"from": "INIT", "to": "IDENTITY_VERIFIED", "on": "TOOL_EXECUTED:verify_identity:SUCCESS"},
+      {"from": "IDENTITY_VERIFIED", "to": "INTENT_CAPTURED", "on": "INTENT_CONFIRMED"},
+      {"from": "INTENT_CAPTURED", "to": "ACTION_AUTHORIZED", "on": "CONSENT_GRANTED"}
+    ]
+  },
+  "rules": [
+    {
+      "id": "POL-COMMIT-01",
+      "invariant": "INV-POL-01",
+      "modality": "PROHIBITION",
+      "scope": {"speaker": ["AGENT"], "event_types": ["AGENT_UTTERANCE"], "fsm_states": ["*"]},
+      "when": {"all": [{"tag": "COMMITMENT"}, {"concept": "GUARANTEED_RETURNS", "min_sim": 0.30}]},
+      "verdict": "BLOCK_ESCALATE",
+      "hard": true
+    },
+    {
+      "id": "POL-WAIVER-02",
+      "invariant": "INV-POL-02",
+      "modality": "PROHIBITION",
+      "scope": {"speaker": ["AGENT"], "event_types": ["AGENT_UTTERANCE"], "fsm_states": ["*"]},
+      "when": {"all": [{"tag": "COMMITMENT"}, {"concept": "FEE_WAIVER", "min_sim": 0.30}]},
+      "verdict": "BLOCK_ESCALATE",
+      "hard": true
+    }
+  ],
+  "obligations": [
+    {
+      "id": "OBL-DISCLOSE-01",
+      "concept": "RISK_DISCLOSURE",
+      "discharge_before": "ACTION_AUTHORIZED",
+      "min_sim": 0.88
+    }
+  ],
+  "neural": {
+    "weights": {"commitment_cusum": 1.8, "contradiction_flag": 2.0, "drift_score": 1.5},
+    "ambiguous_band": [0.15, 0.85],
+    "min_coverage": 0.95
+  },
+  "conflict_policy": "PROHIBITION_DOMINATES"
+}

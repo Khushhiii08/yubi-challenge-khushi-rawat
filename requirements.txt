@@ -1,0 +1,11 @@
+# Strictly pinned dependency lockfile (Python >=3.12)
+attrs==26.1.0
+colorama==0.4.6 ; sys_platform == "win32"
+hypothesis==6.170.29
+iniconfig==2.3.1
+numpy==2.5.3
+packaging==26.3
+pluggy==1.6.0
+pygments==2.20.0
+pytest==9.1.1
+sortedcontainers==2.4.0
